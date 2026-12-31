@@ -1,0 +1,87 @@
+/* Shared by the receipt preview and the isolated printer document.
+   Width includes padding; the content is intentionally narrower than the roll. */
+.farm-ticket, .farm-ticket * {box-sizing:border-box}
+.farm-ticket {
+  --ticket-safe-width:70mm;
+  --ticket-text:11px;
+  --ticket-inset:2mm;
+  width:100%;
+  max-width:var(--ticket-safe-width);
+  min-width:0;
+  margin:0 auto;
+  padding:2.5mm var(--ticket-inset) 3mm;
+  background:#fff!important;
+  color:#111!important;
+  color-scheme:light;
+  text-align:left;
+  font-family:Arial,"Segoe UI",sans-serif;
+  font-size:var(--ticket-text);
+  line-height:1.37;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:0;
+  overflow-wrap:anywhere;
+  overflow:visible;
+}
+.farm-ticket[data-paper="58mm"] {--ticket-safe-width:48mm;--ticket-text:9.5px;--ticket-inset:1.5mm}
+.farm-ticket[data-font="Compact"] {font-size:calc(var(--ticket-text) - .5px)}
+.farm-ticket[data-font="Comfortable"] {font-size:calc(var(--ticket-text) + .5px)}
+.farm-ticket :is(h2,h3,p,div,span,strong,small,section,header,footer,img) {color:#111}
+.farm-ticket :is(h2,h3,p) {margin:0;padding:0}
+.farm-ticket strong {font-weight:700}
+.farm-ticket-head {display:block;text-align:center;border-bottom:1px dashed #555;padding:0 0 2mm;margin-bottom:2mm}
+.farm-ticket-logo {display:block;object-fit:contain;width:17mm;height:14mm;margin:0 auto 1mm;filter:grayscale(1)}
+.farm-ticket-name {font-size:1.63em;line-height:1.14;font-weight:800;letter-spacing:-.04em}
+.farm-ticket-tagline {font-size:.92em;margin-top:1mm!important}
+.farm-ticket-contact {font-size:.9em;margin-top:.7mm!important}
+.farm-ticket-document {font-size:1.05em;font-weight:800;letter-spacing:.04em;margin-top:2mm!important}
+.farm-ticket-invoice {font-weight:700;font-size:1.01em;margin-top:.6mm!important}
+.farm-ticket-meta {display:grid;gap:.8mm;padding:0 0 2mm}
+.farm-ticket-meta .farm-ticket-row {grid-template-columns:minmax(0, .72fr) minmax(0,1.28fr)}
+.farm-ticket-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.82fr);align-items:baseline;gap:1.5mm;min-width:0}
+.farm-ticket-row>* {min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.farm-ticket-row>:last-child {text-align:right}
+.farm-ticket-cols {border-top:1px solid #333;border-bottom:1px solid #333;padding:1.4mm 0;margin-bottom:.6mm;font-size:.9em;font-weight:750;letter-spacing:.025em}
+.farm-ticket-item {padding:1.5mm 0;border-bottom:1px dotted #9b9b9b;break-inside:avoid;page-break-inside:avoid}
+.farm-ticket-item-name {font-weight:700}
+.farm-ticket-item-detail {font-size:.9em;font-weight:400;color:#333!important;margin-top:.55mm!important;line-height:1.3}
+.farm-ticket-amount {font-weight:700}
+.farm-ticket-summary {display:grid;gap:1mm;padding:2mm 0 0;break-inside:avoid;page-break-inside:avoid}
+.farm-ticket-total {border-top:1.5px solid #111;border-bottom:1.5px solid #111;padding:1.7mm 0;margin:.5mm 0;font-weight:800;font-size:1.19em}
+.farm-ticket-total > strong {font-weight:800}
+.farm-ticket-emphasis {font-weight:700}
+.farm-ticket-status {display:grid;gap:.8mm;border-top:1px dashed #555;margin-top:2mm;padding-top:1.8mm;break-inside:avoid;page-break-inside:avoid}
+.farm-ticket-note {border-top:1px dashed #555;margin-top:2mm!important;padding-top:1.5mm!important;font-size:.92em;white-space:pre-wrap}
+.farm-ticket-footer {text-align:center;border-top:1px dashed #555;margin-top:2mm;padding-top:2mm;font-size:.93em;break-inside:avoid;page-break-inside:avoid}
+.farm-ticket-cancel {display:block;border:1px solid #111;text-align:center;font-weight:800;padding:1mm;margin:0 0 1.8mm;letter-spacing:.06em}
+.farm-receipt-controls {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:9px;margin:0 0 12px}
+.farm-receipt-controls span {font-size:12px;color:var(--pf-muted)}
+.farm-receipt-controls .pf-tabs {margin:0}
+.farm-ticket-stage {display:block;width:100%;padding:14px 8px;background:#eeeae3;border:1px solid var(--pf-line);border-radius:10px}
+.farm-ticket-stage .farm-ticket {box-shadow:0 2px 12px #21170b16}
+.farm-receipt-print-info {margin:11px 0;font-size:12px;line-height:1.45;color:var(--pf-muted)}
+.farm-receipt-actions {display:flex;gap:8px;margin-top:12px}
+.farm-receipt-actions .pf-btn {flex:1}
+html.dark .farm-ticket-stage {background:#302b25}
+html.dark .farm-ticket,html.dark .farm-ticket * {color:#111!important;background-color:transparent}
+html.dark .farm-ticket {background-color:white!important}
+/* This document is also loaded in a fresh iframe, without index.css or the application shell.
+   70 mm for an 80 mm roll; 48 mm for a 58 mm roll, including internal gutters.
+   Printer driver controls roll length and device margins. No fixed page height. */
+@media print {
+  @page {size:auto;margin:0}
+  html,body {margin:0!important;padding:0!important;width:100%!important;min-width:0!important;height:auto!important;overflow:visible!important;background:#fff!important}
+  .farm-ticket {width:100%!important;max-width:var(--ticket-safe-width)!important;min-width:0!important;margin:0 auto!important;box-shadow:none!important;border:0!important;overflow:visible!important;transform:none!important;zoom:1!important}
+  .farm-ticket,.farm-ticket * {visibility:visible!important;color:#000!important}
+  .farm-ticket-item {break-inside:avoid;page-break-inside:avoid}
+  /* Ctrl+P fallback if the receipt modal is open. Do not print the dashboard. */
+  body:has(.farm-ticket) :is(#root,.pf-shell,.pf-main,.pf-content,.pf-page,.pf-overlay,.pf-dialog,.pf-dialog-body,.farm-ticket-stage):has(.farm-ticket) {
+    display:block!important;position:static!important;inset:auto!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;transform:none!important;
+  }
+  body:has(.farm-ticket) :is(.pf-shell,.pf-main,.pf-content,.pf-page,.pf-overlay,.pf-dialog,.pf-dialog-body,.farm-ticket-stage):has(.farm-ticket)>:not(:has(.farm-ticket)):not(.farm-ticket) {display:none!important}
+  body:has(.farm-ticket) .farm-ticket-stage {background:#fff!important}
+}
+/* If the selected printer paper is narrower than the POS setting, also shrink
+   the print sheet to the common 58 mm safe width. */
+@media print and (max-width:65mm) {
+  .farm-ticket {--ticket-safe-width:48mm;--ticket-text:9.5px;--ticket-inset:1.5mm}
+}

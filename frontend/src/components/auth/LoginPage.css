@@ -1,0 +1,228 @@
+/* Login only. The farm dashboard, billing and existing theme are unaffected. */
+.prem-login {
+  --login-red: #a82226;
+  --login-red-hover: #871a1e;
+  --login-gold: #f3bd43;
+  --login-ink: #26201b;
+  --login-muted: #746b61;
+  --login-card: #fffefa;
+  --login-input: #fffefa;
+  --login-border: #e4ded4;
+  --login-bg: #f4efe5;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: radial-gradient(ellipse at 15% 12%,#fff7dd 0%,transparent 48%),linear-gradient(135deg,#f8f4eb,#f1e9de);
+  color: var(--login-ink);
+  display: grid;
+  place-items: center;
+  padding: clamp(22px,4vw,62px);
+  font-family: "Outfit","Segoe UI",Arial,sans-serif;
+  box-sizing: border-box;
+}
+.prem-login *, .prem-login *::before,.prem-login *::after {box-sizing:border-box;}
+.prem-login h1,.prem-login h2,.prem-login p {margin:0;}
+.prem-login button,.prem-login input {font:inherit;}
+.prem-login button {cursor:pointer;}
+.prem-login button:disabled {cursor:not-allowed;opacity:.65;}
+.prem-login button:focus-visible {outline:3px solid #e3bf63;outline-offset:4px;}
+.prem-login-frame {
+  width: min(1220px,100%);
+  min-height: min(706px,calc(100dvh - 2 * clamp(22px,4vw,62px)));
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1.02fr);
+  background: var(--login-card);
+  border: 1px solid #e8dfd2;
+  border-radius: 26px;
+  padding: 12px;
+  box-shadow: 0 26px 80px #42240f16,0 4px 18px #5e42200a;
+  animation: prem-login-appear .65s cubic-bezier(.2,.7,.15,1) both;
+}
+.prem-login-visual {
+  min-height:560px;
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  overflow:hidden;
+  border-radius:18px;
+  background: radial-gradient(ellipse at 20% 10%,#a75130,#5c2118 65%,#381713);
+  color:white;
+}
+.prem-login-visual-photo {
+  background-image:url("../../assets/farm-login.webp");
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  background-position: center 7%;
+  background-repeat:no-repeat;
+  background-size:cover;
+  animation:prem-photo-enter 1.1s cubic-bezier(.2,.7,.15,1) both;
+}
+.prem-login-visual::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  background:linear-gradient(180deg,rgba(34,15,7,.25),transparent 22%,rgba(32,15,8,.04) 34%,rgba(32,12,7,.66) 66%,rgba(39,13,8,.96) 100%);
+}
+.prem-login-visual-body {
+  padding:clamp(28px,3.3vw,44px);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-end;
+  width:100%;
+  gap:30px;
+}
+.prem-login-visual-copy {max-width:450px;animation:prem-login-appear .75s .12s both;}
+.prem-login-visual-copy h2 {
+  font-size:clamp(40px,4.2vw,68px);
+  line-height:1.01;
+  letter-spacing:-.055em;
+  font-weight:750;
+  color:#fffdf8;
+}
+.prem-login-visual-copy p {line-height:1.55;font-size:15px;color:#fff2dd;max-width:345px;margin-top:17px;}
+.prem-login-features {display:flex;align-items:center;flex-wrap:wrap;gap:10px 21px;border-top:1px solid #fffdf83b;margin-top:25px;padding-top:21px;}
+.prem-login-features span {display:flex;align-items:center;gap:7px;color:#fff9ed;font-weight:550;font-size:12px;}
+.prem-login-features svg {color:#f8c951;flex:none;}
+.prem-login-main {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  min-width:0;
+  padding:35px clamp(24px,4.5vw,76px) 24px;
+  gap:32px;
+}
+.prem-login-brand {
+  display:flex;
+  align-items:center;
+  align-self:center;
+  max-width:420px;
+  gap:13px;
+  color:var(--login-ink);
+  width:100%;
+}
+.prem-login-logo {width:66px;height:66px;border-radius:17px;display:grid;place-items:center;background:#fff0c6;border:1px solid #f0dfb1;flex:none;}
+.prem-login-logo img {width:100%;height:100%;object-fit:contain;padding:1px;}
+.prem-login-brand strong {display:block;font-size:24px;line-height:1.05;font-weight:780;letter-spacing:-.7px;overflow-wrap:anywhere;}
+.prem-login-brand span {display:block;font-size:12px;color:var(--login-muted);margin-top:6px;line-height:1.4;}
+.prem-login-content {width:100%;max-width:420px;animation:prem-login-appear .45s .08s ease both;}
+.prem-login-heading h1 {font-size:clamp(29px,3vw,43px);line-height:1.13;font-weight:770;letter-spacing:-.045em;color:var(--login-ink);}
+.prem-login-heading p {font-size:14px;line-height:1.6;color:var(--login-muted);margin-top:9px;}
+.prem-login-form {display:grid;gap:20px;margin-top:29px;}
+.prem-login-field {display:grid;gap:8px;min-width:0;}
+.prem-login-field label {font-weight:650;color:var(--login-ink);font-size:13px;line-height:1.3;}
+.prem-login-password-label {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.prem-login-input {
+  width:100%;
+  min-height:54px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:0 14px;
+  border:1px solid var(--login-border);
+  border-radius:10px;
+  background:var(--login-input);
+  color:#9b8e7d;
+  transition:border-color .2s,box-shadow .2s;
+}
+.prem-login-input:focus-within {border-color:#c39438;box-shadow:0 0 0 3px #d9ad4630;color:var(--login-red);}
+.prem-login-input>svg {flex:none;}
+.prem-login-input input {
+  min-width:0;
+  flex:1;
+  height:52px;
+  outline:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  padding:0!important;
+  color:var(--login-ink)!important;
+  font-size:14px;
+}
+.prem-login-input input::placeholder {color:#a39a8c;opacity:1;}
+.prem-login-input input:-webkit-autofill,.prem-login-input input:-webkit-autofill:hover,.prem-login-input input:-webkit-autofill:focus {
+  -webkit-text-fill-color:var(--login-ink)!important;
+  -webkit-box-shadow:0 0 0 1000px var(--login-input) inset!important;
+  caret-color:var(--login-ink);
+}
+.prem-login-eye {border:0;background:transparent;color:#85796b;display:grid;place-items:center;padding:8px;border-radius:6px;flex:none;margin-right:-5px;}
+.prem-login-eye:hover {color:var(--login-red);background:#cda65516;}
+.prem-login-link {font-size:12px!important;font-weight:700!important;color:var(--login-red);border:none;background:transparent;padding:3px 0;display:inline-flex;align-items:center;gap:5px;}
+.prem-login-link:hover {text-decoration:underline;text-underline-offset:3px;}
+.prem-login-submit {
+  position:relative;
+  min-height:54px;
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  color:white;
+  background:var(--login-red);
+  border:0;
+  border-radius:10px;
+  font-size:14px!important;
+  font-weight:700!important;
+  box-shadow:0 8px 18px #9e212420;
+  transition:background .2s,transform .2s,box-shadow .2s;
+}
+.prem-login-submit:hover:not(:disabled) {background:var(--login-red-hover);box-shadow:0 12px 22px #9e212435;transform:translateY(-2px);}
+.prem-login-submit:active:not(:disabled) {transform:translateY(0);}
+.prem-login-demo {display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;color:var(--login-muted);padding-top:2px;}
+.prem-login-error {display:flex;align-items:flex-start;gap:8px;color:#ab262b;background:#fceeed;border:1px solid #ecc3bf;padding:11px 12px;border-radius:9px;font-size:12px;line-height:1.4;}
+.prem-login-error svg {flex:none;}
+.prem-login-help {display:grid;gap:19px;margin-top:28px;}
+.prem-login-help-icon {background:#fff0c6;border:1px solid #f0dfb1;border-radius:13px;width:48px;height:48px;display:grid;place-items:center;color:var(--login-red);}
+.prem-login-help p {color:var(--login-muted);font-size:14px;line-height:1.7;}
+.prem-login-footer {display:flex;align-items:center;justify-content:center;gap:8px;color:var(--login-muted);font-size:10.5px;flex-wrap:wrap;line-height:1.5;text-align:center;}
+.prem-login-status-dot {background:#4c9162;width:7px;height:7px;border-radius:50%;flex:none;}
+.prem-login-footer-divider {height:11px;width:1px;background:var(--login-border);}
+.prem-login-spin {animation:prem-login-spin 1s linear infinite;}
+@keyframes prem-login-spin {to{transform:rotate(360deg)}}
+@keyframes prem-login-appear {from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes prem-photo-enter {from{opacity:0;transform:scale(1.055)}to{opacity:1;transform:scale(1)}}
+html.dark .prem-login {--login-red:#f19280;--login-red-hover:#a82226;--login-ink:#f9f2e7;--login-muted:#bcb0a0;--login-card:#231f1c;--login-input:#2c2824;--login-border:#4d4137;background:radial-gradient(ellipse at top left,#463528,#1b1815 65%);}
+html.dark .prem-login-frame {border-color:#493d31;}
+html.dark .prem-login-submit {background:#b62a2c;color:#fff;}
+html.dark .prem-login-error {color:#ffc5bc;background:#4e2624;border-color:#75423b;}
+html.dark .prem-login-input input::placeholder {color:#a79b8c;}
+@media (max-width:1000px) {
+  .prem-login {padding:24px;}
+  .prem-login-frame {min-height:620px;}
+  .prem-login-main {padding:30px 32px 23px;gap:26px;}
+  .prem-login-visual-body {padding:28px;}
+  .prem-login-visual-copy h2 {font-size:48px;}
+}
+@media (max-width:720px) {
+  .prem-login {padding:18px;align-items:center;}
+  .prem-login-frame {width:min(480px,100%);min-height:0;grid-template-columns:1fr;padding:0;border-radius:20px;overflow:hidden;}
+  .prem-login-visual {display:none;}
+  .prem-login-main {min-height:0;padding:29px 25px 22px;gap:32px;}
+  .prem-login-brand {width:100%;align-self:flex-start;}
+  .prem-login-logo {width:56px;height:56px;border-radius:13px;}
+  .prem-login-brand strong {font-size:21px;}
+  .prem-login-heading h1 {font-size:34px;}
+  .prem-login-form {margin-top:24px;}
+}
+@media (max-width:350px) {
+  .prem-login{padding:10px;}
+  .prem-login-main{padding:25px 18px 20px;}
+  .prem-login-footer{font-size:10px;}
+  .prem-login-demo{flex-wrap:wrap;}
+}
+@media (max-height:700px) and (min-width:721px) {
+  .prem-login {padding:20px;}
+  .prem-login-frame {min-height:550px;}
+  .prem-login-visual {min-height:530px;}
+  .prem-login-main {padding:23px 40px 19px;gap:19px;}
+  .prem-login-logo {width:54px;height:54px;}
+  .prem-login-form {gap:15px;margin-top:20px;}
+  .prem-login-heading h1 {font-size:34px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .prem-login *, .prem-login *::before,.prem-login *::after {animation-duration:.01ms!important;animation-delay:0ms!important;transition-duration:.01ms!important;}
+}
