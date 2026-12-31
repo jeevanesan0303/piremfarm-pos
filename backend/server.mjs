@@ -272,4 +272,13 @@ const server=http.createServer(async(req,res)=>{
   if(!e.status)console.error(e.name,e.message);
  }
 });
-server.listen(Number(process.env.PORT||4000),process.env.HOST||'127.0.0.1',()=>console.log('Pirem Farm POS backend listening on '+(process.env.PORT||4000)));
+export { server };
+
+if (process.env.CLOUDFLARE_WORKER !== 'true') {
+  const port = Number(process.env.PORT || 4000);
+  const host = process.env.HOST || '127.0.0.1';
+
+  server.listen(port, host, () => {
+    console.log(`Pirem Farm POS backend listening on ${port}`);
+  });
+}
