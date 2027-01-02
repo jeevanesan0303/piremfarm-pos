@@ -1,3 +1,4 @@
+import {saleLineAmount} from '../../utils/salePricing';
 import React, { useEffect, useState } from 'react';
 import {
   X,
@@ -33,7 +34,7 @@ export const PaymentModal: React.FC = () => {
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
 
   const subtotal = Math.round(
-    cart.reduce((sum, item) => sum + item.price * item.quantity, 0) * 100,
+    cart.reduce((sum, item) => sum + saleLineAmount(item), 0) * 100,
   ) / 100;
   const total = Math.max(0, Math.round((subtotal - cartDiscount) * 100) / 100);
 

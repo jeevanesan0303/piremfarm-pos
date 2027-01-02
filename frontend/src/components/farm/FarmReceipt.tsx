@@ -1,3 +1,4 @@
+import {saleLineAmount} from '../../utils/salePricing';
 import {pendingReceipt} from '../../lib/offlineStore';
 import React,{useRef,useState} from 'react';
 import {Printer,LoaderCircle} from 'lucide-react';
@@ -72,8 +73,8 @@ function SaleTicket({order:o,settings}:{order:Order;settings:StoreSettings}){
         const unit=i.sellingUnit||i.product.unit;
         const unitLabel=unit==='Piece'?'egg':unit;
         return <div className="farm-ticket-item farm-ticket-row" key={i.itemId||k}>
-          <div><div className="farm-ticket-item-name">{i.product.name}</div><p className="farm-ticket-item-detail">{qty(i.quantity)} {unitLabel} × {fmt(i.price)}</p></div>
-          <strong className="farm-ticket-amount">{fmt(round(i.quantity*i.price))}</strong>
+          <div><div className="farm-ticket-item-name">{i.product.name}</div><p className="farm-ticket-item-detail">{qty(i.quantity)} {unitLabel} × {fmt(i.price)}</p>{i.fixedAmount!==undefined&&<p className="farm-ticket-item-detail">By amount · approx. {Math.round(i.quantity*1000)} g (1 g rounding)</p>}</div>
+          <strong className="farm-ticket-amount">{fmt(round(saleLineAmount(i)))}</strong>
         </div>;
       })}
     </section>

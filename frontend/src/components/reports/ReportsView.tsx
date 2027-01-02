@@ -1,3 +1,4 @@
+import {saleLineAmount} from '../../utils/salePricing';
 import React, { useMemo, useState } from 'react';
 import {
   BarChart3,
@@ -159,7 +160,7 @@ export const ReportsView: React.FC = () => {
             if (productFilter !== 'All' && i.product.id !== productFilter) return;
             const cur = map.get(i.product.id) || { name: i.product.name, qty: 0, unit: i.product.unit, rev: 0 };
             cur.qty += Number(i.baseQuantity ?? i.quantity);
-            cur.rev += i.price * i.quantity;
+            cur.rev += saleLineAmount(i);
             map.set(i.product.id, cur);
           }),
         );
@@ -189,7 +190,7 @@ export const ReportsView: React.FC = () => {
         const map = new Map<string, number>();
         validRetail.forEach((o) =>
           o.items.forEach((i) => {
-            map.set(i.product.category, (map.get(i.product.category) || 0) + i.price * i.quantity);
+            map.set(i.product.category, (map.get(i.product.category) || 0) + saleLineAmount(i));
           }),
         );
         return {

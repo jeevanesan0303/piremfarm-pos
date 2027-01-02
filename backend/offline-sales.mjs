@@ -1,11 +1,12 @@
 // Rebuild a pending retail cash sale from the CURRENT database snapshot.
 // Never submit the stale product, stock or order collections from a device.
+import {validatedLineAmount} from './sale-pricing.mjs';
 import { randomUUID } from 'node:crypto';
 const q=n=>Math.round(n*1000)/1000;
 const assert=(test,msg)=>{if(!test){const e=new Error(msg);e.status=400;throw e;}};
 export function buildRetailReplayChanges(snap,actor,source){
  const c=snap.collections;
- assert(source&&typeof source.id==='string'&&/^PF-[A-Z0-9-]{5,80}$/.test(source.id),'Invalid pending receipt number.');
+ assert(source&&typeof source.id==='string'&&/^(Pirem\d{8}|PF-[A-Z0-9-]{5,80})$/.test(source.id),'Invalid pending receipt number.');
  assert(source.saleType==='Retail'&&source.paymentMethod==='Cash'&&source.paymentStatus==='Paid'&&source.status==='Completed'&&!source.customerId&&!source.shopId,'Offline sync supports paid walk-in cash sales only.');
  assert(Array.isArray(source.items)&&source.items.length>0&&source.items.length<=200,'Invalid items.');
  assert(Number.isFinite(Date.parse(source.createdAt))&&Date.parse(source.createdAt)<=Date.now()+300000,'Invalid sale date. Check the POS device clock.');
@@ -22,6 +23,7 @@ export function buildRetailReplayChanges(snap,actor,source){
   const factor=conv?.factorToBase??(unit==='Tray'?30:unit==='Dozen'?12:unit==='g'&&p.unit==='kg'?0.001:1);
   const price=conv?.retailPrice??Math.round(p.price*factor*100)/100;
   assert(Number.isFinite(line.quantity)&&line.quantity>0&&Number.isFinite(factor)&&factor>0&&Math.abs(price-line.price)<0.001,'Price or quantity changed for '+p.name+'. Review the pending receipt before retrying.');
+  validatedLineAmount(line,p,unit,factor,price);
   const amount=q(line.quantity*factor);
   assert(amount>0&&Math.abs(amount-line.quantity*factor)<0.00001&&(!/egg/i.test(p.category+' '+p.name)||Number.isInteger(amount)),'Invalid base quantity.');
   const target=products.find(x=>x.id===(p.linkedStockProductId||p.id));
@@ -33,7 +35,7 @@ export function buildRetailReplayChanges(snap,actor,source){
    if(remaining<=0)break;const take=Math.min(batch.remainingQuantity,remaining);batch.remainingQuantity=q(batch.remainingQuantity-take);remaining=q(remaining-take);if(batch.remainingQuantity===0)batch.status='Depleted';
   }
   movements.unshift({id:'mov-'+randomUUID(),productId:target.id,productName:target.name,movementType:'Retail Sale',quantity:-amount,unit:target.unit,previousStock:before,newStock:target.stock,referenceId:source.id,reason:'Retail POS Sale ('+line.quantity+' '+unit+')',performedBy:actor.name,createdAt:new Date().toISOString()});
-  items.push({itemId:source.id+'-item-'+i,productId:p.id,product:p,quantity:line.quantity,sellingUnit:unit,baseQuantity:amount,price});
+  items.push({itemId:source.id+'-item-'+i,productId:p.id,product:p,quantity:line.quantity,sellingUnit:unit,baseQuantity:amount,price,...(line.fixedAmount===undefined?{}:{fixedAmount:line.fixedAmount})});
  }
  const time=new Date(source.createdAt);
  const order={id:source.id,saleType:'Retail',customerId:null,customerName:'Walk-in Customer',customerPhone:'',shopId:null,cashierName:actor.name,items,subtotal:source.subtotal,discount:source.discount,tax:source.tax,total:source.total,paidAmount:source.paidAmount,changeAmount:source.changeAmount,type:'Retail Sale',status:'Completed',paymentMethod:'Cash',paymentStatus:'Paid',date:time.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Colombo'}),time:time.toLocaleTimeString('en-LK',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Colombo'}),createdAt:source.createdAt,notes:typeof source.notes==='string'?source.notes.slice(0,2000):undefined};

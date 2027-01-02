@@ -3,6 +3,23 @@ import type { CloudState } from './localStore';
 
 const KEY='piremfarmpos.offline.v1';
 const LEASE='piremfarmpos.offline.session';
+const INVOICE_SEQ='piremfarmpos.invoice.sequence.v1';
+
+function rememberInvoiceSequence(orders:Order[]):number{
+ const saved=Number(localStorage.getItem(INVOICE_SEQ)||'0');
+ const last=orders.reduce((max,order)=>{
+  const match=/^Pirem(\d{8})$/.exec(order.id);
+  return match?Math.max(max,Number(match[1])):max;
+ },Number.isSafeInteger(saved)&&saved>=0?saved:0);
+ localStorage.setItem(INVOICE_SEQ,String(last));
+ return last;
+}
+export function nextInvoiceNumber(orders:Order[]):string{
+ const next=rememberInvoiceSequence(orders)+1;
+ if(next>99999999)throw new Error('Invoice number limit reached.');
+ localStorage.setItem(INVOICE_SEQ,String(next));
+ return 'Pirem'+String(next).padStart(8,'0');
+}
 const MAX_AGE=12*60*60*1000;
 type PendingSale={mutationId:string;order:Order};
 type DeviceState={actor:string;leaseUntil:number;version:string;state:CloudState;queue:PendingSale[];issue?:string};
@@ -32,6 +49,7 @@ function safeUser(u:Employee):Employee{
 }
 function minimalState(state:CloudState,queue:PendingSale[]):CloudState{
  const c=state.collections;
+ rememberInvoiceSequence([...(c.orders||[]),...queue.map(q=>q.order)]);
  return {revision:state.revision,user:safeUser(state.user),collections:{
   products:c.products||[],categories:c.categories||[],stock_batches:(c.stock_batches||[]).filter((b:any)=>b.remainingQuantity>0),
   stock_movements:[],orders:queue.map(q=>q.order),store_settings:c.store_settings||{},cashier_permissions:c.cashier_permissions||{},

@@ -5,6 +5,7 @@ import {resolve,extname,dirname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {uploadImage,readImage} from './r2.mjs';
+import {validatedLineAmount} from './sale-pricing.mjs';
 import {buildRetailReplayChanges} from './offline-sales.mjs';
 const {SUPABASE_URL,SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY}=process.env;
 const base=SUPABASE_URL?.replace(/\/$/,'');
@@ -133,7 +134,7 @@ function validateChanges(input,p,snap){
    if(wholesale)assert(/\beggs?\b/i.test(product.category+' '+product.name),400,'Wholesale sales are for eggs only.');
    const canonical=product.linkedStockProductId||product.id;
    stockDelta.set(canonical,(stockDelta.get(canonical)||0)+line.quantity*factor);
-   subtotal+=line.price*line.quantity;
+   subtotal+=validatedLineAmount(line,product,unit,factor,price,wholesale);
   }
   subtotal=money(subtotal);
   assert(near(order.subtotal,subtotal)&&Number.isFinite(order.discount)&&order.discount>=0&&order.discount<subtotal&&near(order.tax,0)&&near(order.total,money(subtotal-order.discount)),400,'Invalid bill totals.');

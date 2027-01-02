@@ -1,3 +1,5 @@
+import {saleLineAmount} from '../utils/salePricing';
+import {nextInvoiceNumber} from '../lib/offlineStore';
 import { INITIAL_ORDERS } from '../data/mockData';
 import { readLocal, writeLocal } from '../lib/localStore';
 import { orderEditTotals, validateOrderEdit } from '../utils/orderEdit';
@@ -32,7 +34,7 @@ export const createOrder = async (
   const now = new Date();
   const subtotal = Math.round(
     input.items.reduce(
-      (sum, item) => sum + Number(item.price || item.product.price) * Number(item.quantity),
+      (sum, item) => sum + saleLineAmount(item),
       0
     ) * 100
   ) / 100;
@@ -41,7 +43,7 @@ export const createOrder = async (
   const tax = Math.round(taxable * ((Number(input.taxPercentage) || 0) / 100) * 100) / 100;
   const total = Math.round((taxable + tax) * 100) / 100;
 
-  const orderNumber = `PF-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase()}`;
+  const orderNumber = nextInvoiceNumber(orders);
 
   const created: Order = {
     id: orderNumber,

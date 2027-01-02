@@ -1,3 +1,4 @@
+import {saleLineAmount} from '../../utils/salePricing';
 import {confirmAction,alertError} from '../../lib/alerts';
 import React, { useMemo, useState } from 'react';
 import {
@@ -221,7 +222,7 @@ export const PosView: React.FC = () => {
   };
 
   const subtotal = Math.round(
-    cart.reduce((sum, item) => sum + item.price * item.quantity, 0) * 100,
+    cart.reduce((sum, item) => sum + saleLineAmount(item), 0) * 100,
   ) / 100;
   const total = Math.max(0, Math.round((subtotal - cartDiscount) * 100) / 100);
 
@@ -705,7 +706,7 @@ export const PosView: React.FC = () => {
 
                     <div className="text-right min-w-19.5">
                       <span className="text-xs font-extrabold text-gray-900 font-mono">
-                        {settings.currency} {(item.price * item.quantity).toFixed(2)}
+                        {settings.currency} {(saleLineAmount(item)).toFixed(2)}
                       </span>
                     </div>
                   </div>
