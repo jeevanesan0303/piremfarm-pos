@@ -1,3 +1,4 @@
+import {amountWeight, saleLineAmount, supportsAmountPricing, validAmount} from '../utils/salePricing';
 import {api,CloudError} from '../lib/cloudApi';
 import type {ProductCreateInput} from '../services/productService';
 import {changeCompletedSale, type SaleCorrection} from '../services/farmCorrections';
@@ -119,6 +120,7 @@ interface AppContextType {
   selectedCustomer: Customer | null;
   setSelectedCustomer: (customer: Customer | null) => void;
   addToCart: (product: Product, quantity?: number, sellingUnit?: SellingUnit) => void;
+  setCartAmount: (product: Product, amount: number) => void;
   updateCartQuantity: (productId: string, quantity: number, sellingUnit?: SellingUnit) => void;
   updateCartItemUnit: (productId: string, sellingUnit: SellingUnit) => void;
   removeFromCart: (productId: string) => void;
@@ -848,7 +850,12 @@ useEffect(() => {
   };
   useEffect(()=>{
     if(!currentUser)return;
-    const sync=()=>{if(deviceInfo().offline&&!deviceInfo().issue&&navigator.onLine)void syncPendingSales()};
+    const sync=()=>{
+      const info=deviceInfo();
+      if(!navigator.onLine || !info.offline) return;
+      if(info.issue?.startsWith('Sign-in or POS permission required:')) return;
+      if(info.pending>0 || !info.issue) void syncPendingSales();
+    };
     const timer=window.setInterval(sync,15000);
     window.addEventListener('online',sync);
     sync();
@@ -890,7 +897,7 @@ useEffect(() => {
       prev.map((item) => {
         const unit = item.sellingUnit || item.product.unit;
         const unitPrice = getUnitPrice(item.product, unit, saleType);
-        return { ...item, price: unitPrice };
+        return { ...item, price: unitPrice, fixedAmount: undefined };
       }),
     );
   };
@@ -914,6 +921,7 @@ useEffect(() => {
         const nextQty = Math.round((updated[existingIndex].quantity + quantity) * 1000) / 1000;
         updated[existingIndex] = {
           ...updated[existingIndex],
+          fixedAmount: undefined,
           quantity: nextQty,
           baseQuantity: Math.round(nextQty * factor * 1000) / 1000,
           price: unitPrice,
@@ -931,6 +939,19 @@ useEffect(() => {
         },
       ];
     });
+  };
+
+  const setCartAmount = (product: Product, amount: number) => {
+    const current=products.find(p=>p.id===product.id);
+    if(posSaleType!=='Retail'||!current||current.status!=='Active'||!supportsAmountPricing(current,'kg')||!(current.allowedSellingUnits||[current.unit]).includes('kg'))throw new Error('Amount billing is available for active retail kg products only.');
+    const price=getUnitPrice(current,'kg','Retail');
+    const quantity=amountWeight(amount,price);
+    if(!validAmount(amount)||!Number.isFinite(price)||price<=0||!Number.isFinite(quantity)||quantity<=0)throw new Error('Enter a valid amount for at least 1 gram.');
+    const canonical=current.linkedStockProductId||current.id;
+    const other=cart.filter(i=>i.product.id!==current.id&&(i.product.linkedStockProductId||i.product.id)===canonical).reduce((sum,i)=>sum+(i.baseQuantity??i.quantity*getUnitFactorToBase(i.product,i.sellingUnit||i.product.unit)),0);
+    if(quantity+other>getAvailableStock(current,products)+0.0000001)throw new Error('Not enough stock for '+current.name+'.');
+    const line:OrderItem={product:current,quantity,sellingUnit:'kg',baseQuantity:quantity,price,fixedAmount:amount};
+    setCart(prev=>[...prev.filter(i=>i.product.id!==current.id),line]);
   };
 
   const updateCartQuantity = (
@@ -951,6 +972,7 @@ useEffect(() => {
         const roundedQty = Math.round(quantity * 1000) / 1000;
         return {
           ...item,
+          fixedAmount: undefined,
           quantity: roundedQty,
           baseQuantity: Math.round(roundedQty * factor * 1000) / 1000,
         };
@@ -966,6 +988,7 @@ useEffect(() => {
         const unitPrice = getUnitPrice(item.product, sellingUnit, posSaleType);
         return {
           ...item,
+          fixedAmount: undefined,
           sellingUnit,
           baseQuantity: Math.round(item.quantity * factor * 1000) / 1000,
           price: unitPrice,
@@ -1010,6 +1033,10 @@ useEffect(() => {
     const requestedByCanonical = new Map<string, { name: string; unit: SellingUnit; qty: number; available: number }>();
     for (const item of cart) {
       const unit = item.sellingUnit || item.product.unit;
+      if(item.fixedAmount!==undefined){
+        const current=products.find(p=>p.id===item.product.id);
+        if(posSaleType!=='Retail'||!current||current.status!=='Active'||!supportsAmountPricing(current,unit)||!validAmount(item.fixedAmount)||item.price!==getUnitPrice(current,'kg','Retail')||item.quantity!==amountWeight(item.fixedAmount,item.price)||item.baseQuantity!==item.quantity)throw new Error('Amount or product price changed. Re-enter the requested amount.');
+      }
       const baseQty = item.baseQuantity ?? item.quantity * getUnitFactorToBase(item.product, unit);
       const canonicalId = item.product.linkedStockProductId || item.product.id;
       const canonicalProd = products.find((p) => p.id === canonicalId) || item.product;
@@ -1035,7 +1062,7 @@ useEffect(() => {
 
     try {
       const subtotal = Math.round(
-        cart.reduce((sum, item) => sum + item.price * item.quantity, 0) * 100,
+        cart.reduce((sum, item) => sum + saleLineAmount(item), 0) * 100,
       ) / 100;
       const discount = Math.round((Number(cartDiscount) || 0) * 100) / 100;
       const total = Math.max(0, Math.round((subtotal - discount) * 100) / 100);
@@ -3072,6 +3099,7 @@ useEffect(() => {
       selectedCustomer,
       setSelectedCustomer,
       addToCart,
+      setCartAmount,
       updateCartQuantity,
       updateCartItemUnit,
       removeFromCart,

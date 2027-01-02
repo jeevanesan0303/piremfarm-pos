@@ -582,6 +582,7 @@ export interface OrderItem {
   sellingUnit?: SellingUnit;
   baseQuantity?: number; // converted to base unit
   price: number; // unit price for sellingUnit
+  fixedAmount?: number; // exact requested LKR amount for a retail kg line
   discount?: number; // optional manual line discount
   notes?: string;
 }

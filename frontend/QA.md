@@ -12,3 +12,5 @@
 - Test two offline walk-in cash receipts, reload/reprint pending bills on production service worker, reconnect, and verify each receipt exactly once in cloud.
 - Try stale price/insufficient cloud stock; pending queue must remain, without stock overwrite or duplicate sale.
 - Verify authorized Edit/Delete and SweetAlert confirmations for each active module, with financial records cancelled/reversed rather than erased.
+
+- Amount billing: 1400/kg, enter 1000 → 0.714 kg and exact LKR 1000; edit quantity to 0.5 kg → LKR 700; reject an amount exceeding available stock; verify online/offline loop, stock, receipt, and metadata-only sale correction.

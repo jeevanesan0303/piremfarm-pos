@@ -1,3 +1,4 @@
+import {correctedFixedAmount,saleLineAmount} from '../utils/salePricing';
 import {INITIAL_ORDERS,INITIAL_PRODUCTS,INITIAL_CUSTOMERS} from '../data/mockData';
 import {readLocal,writeLocal,generateLocalId,getSnapshot,restoreLocalSnapshot} from '../lib/localStore';
 import {Order,OrderItem,WholesaleOrder,WholesaleOrderItem,ShopPayment,ShopPaymentMethod,Product} from '../types';
@@ -43,8 +44,8 @@ export function changeCompletedSale(invoice:string,supply:boolean,patch:SaleCorr
  const originalPayment=initialPayments[0];const mirror=w?matchingPosOrder(w,orders):undefined;
  const originalLines=w?w.items.map(i=>({id:i.productId,qty:i.baseQuantity,unit:i.sellingUnit,quantity:i.quantity,price:i.wholesaleUnitPrice})):retail!.items.map(i=>({id:i.productId||i.product.id,qty:i.baseQuantity??i.quantity*getUnitFactorToBase(i.product,i.sellingUnit||i.product.unit),unit:i.sellingUnit||i.product.unit,quantity:i.quantity,price:i.price}));
  if(patch&&patch.lines.length!==originalLines.length)throw new Error('Invoice changed; reopen it before editing.');
- const normalized=patch?patch.lines.map((l,i)=>{const old=originalLines[i],product=products.find(p=>p.id===old.id);if(!product)throw new Error('Product no longer exists in stock records.');const q=Number(l.quantity),price=Number(l.price);if(!Number.isFinite(q)||q<0||!Number.isFinite(price)||price<=0||((old.unit!=='kg'&&old.unit!=='g')&&!Number.isSafeInteger(q))||Math.abs(q-quantity(q))>1e-8)throw new Error('Enter valid quantities and positive prices.');const factor=old.quantity>0?old.qty/old.quantity:getUnitFactorToBase(product,old.unit);return {quantity:q,price:money(price),base:quantity(q*factor),product,old}}):[];
- const subtotal=money(normalized.reduce((s,i)=>s+i.quantity*i.price,0));const discount=patch?money(Number(patch.discount)):0;const delivery=w?.deliveryCharge||0;
+ const normalized=patch?patch.lines.map((l,i)=>{const old=originalLines[i],product=products.find(p=>p.id===old.id);if(!product)throw new Error('Product no longer exists in stock records.');const q=Number(l.quantity),price=Number(l.price);if(!Number.isFinite(q)||q<0||!Number.isFinite(price)||price<=0||((old.unit!=='kg'&&old.unit!=='g')&&!Number.isSafeInteger(q))||Math.abs(q-quantity(q))>1e-8)throw new Error('Enter valid quantities and positive prices.');const factor=old.quantity>0?old.qty/old.quantity:getUnitFactorToBase(product,old.unit);return {quantity:q,price:money(price),base:quantity(q*factor),product,old,fixedAmount:retail?correctedFixedAmount(retail.items[i],q,money(price)):undefined}}):[];
+ const subtotal=money(normalized.reduce((s,i)=>s+saleLineAmount(i),0));const discount=patch?money(Number(patch.discount)):0;const delivery=w?.deliveryCharge||0;
  if(patch&&(!normalized.some(i=>i.quantity>0)||!Number.isFinite(discount)||discount<0||discount>subtotal+delivery))throw new Error('Use at least one item and a valid discount, or cancel the invoice.');
  const oldTaxBase=retail?Math.max(0,retail.subtotal-retail.discount):0;const tax=patch&&retail&&oldTaxBase>0?money((subtotal-discount)*retail.tax/oldTaxBase):0;
  const total=patch?money(subtotal-discount+delivery+tax):0;if(patch&&total<=0)throw new Error('Corrected invoice total must be greater than zero.');
@@ -63,7 +64,7 @@ export function changeCompletedSale(invoice:string,supply:boolean,patch:SaleCorr
  const audit={id:generateLocalId('correction'),invoice,action:patch?'Edit':'Cancel',reason,performedBy:performer,createdAt:new Date().toISOString(),previous:w||retail,previousPayments:linkedPayments,correctedTotal:total,correctedPaid:paid};
  let nextOrders=orders;
  if(retail){
-  const items:OrderItem[]=normalized.flatMap((line,i)=>line.quantity>0?[{...retail.items[i],quantity:line.quantity,price:line.price,baseQuantity:line.base}]:[]);
+  const items:OrderItem[]=normalized.flatMap((line,i)=>line.quantity>0?[{...retail.items[i],quantity:line.quantity,price:line.price,baseQuantity:line.base,fixedAmount:line.fixedAmount}]:[]);
   const corrected:Order=patch?{...retail,items,subtotal,discount,tax,total,paidAmount:paid,changeAmount:0,paymentStatus:'Paid',notes:patch.notes.trim()||undefined}:{...retail,status:'Cancelled',paymentStatus:'Refunded',notes:[retail.notes,'Cancelled: '+reason].filter(Boolean).join(' · ')};
   nextOrders=orders.map(o=>o.id===retail.id?corrected:o);
   const customer=retail.customerId?readLocal('customers',INITIAL_CUSTOMERS).find(c=>c.id===retail.customerId):undefined;

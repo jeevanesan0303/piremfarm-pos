@@ -1,3 +1,4 @@
+import {saleLineAmount} from '../../utils/salePricing';
 import React from 'react';
 import { X, Printer, Leaf } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -161,7 +162,7 @@ export const ReceiptModal: React.FC = () => {
 </td>
 
 <td className="py-1.5 text-right font-bold">
-  {(item.price * item.quantity).toFixed(2)}
+  {(saleLineAmount(item)).toFixed(2)}
 </td>
                   </tr>
                 ))}

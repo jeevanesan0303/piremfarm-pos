@@ -1,3 +1,4 @@
+import {saleLineAmount} from '../../utils/salePricing';
 import React from 'react';
 import './OrderEditModal.css';
 import {
@@ -99,7 +100,7 @@ const exportClosedSalesPdf = (
   const itemRows = items.map(item => `<tr><td>${esc(item.name)}</td><td class="number">${esc(item.quantity)}</td></tr>`).join('');
   const orderSections = saved.orders.map(order => {
     const detail = details.get(order.order_number);
-    const lines = detail?.items.map(item => `<tr><td>${esc(item.product.name)}</td><td class="number">${esc(item.quantity)}</td><td class="number">${money(item.price)}</td><td class="number">${money(item.price * item.quantity)}</td></tr>`).join('');
+    const lines = detail?.items.map(item => `<tr><td>${esc(item.product.name)}</td><td class="number">${esc(item.quantity)}</td><td class="number">${money(item.price)}</td><td class="number">${money(saleLineAmount(item))}</td></tr>`).join('');
     return `<section><h3>${esc(order.order_number)} · ${esc(formatSalesTimestamp(order.created_at))}</h3><p>${esc(order.order_type)} · ${esc(order.payment_method)} · ${esc(order.payment_status)}</p><table><thead><tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead><tbody>${lines || '<tr><td colspan="4">Item details unavailable.</td></tr>'}</tbody></table><p class="number">Subtotal: ${money(order.subtotal)} · Discount: ${money(order.discount)} · Tax: ${money(order.tax)}<br><strong>Saved order total: ${money(order.total)}</strong></p></section>`;
   }).join('');
   reportWindow.document.open();
